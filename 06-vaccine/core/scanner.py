@@ -26,11 +26,11 @@ class Scanner:
 
     def run(self):
         print(f"\n[*] Target : {self.config.url} ({self.config.method})")
-        print(f"[*] Params : {[p['name'] for p in self.config.params]}\n")
+        print(f"[*] Params : {[p['key'] for p in self.config.params]}\n")
 
         print(f"[*] Engines to test: {SUPPORTED_ENGINES}\n")
 
-        baseline = {p["name"]: p["value"] for p in self.config.params}
+        baseline = {p["key"]: p["value"] for p in self.config.params}
         for param in self.config.params:
             self._test_param(param, baseline)
 
@@ -48,13 +48,13 @@ class Scanner:
         ]:
             engine = test_fn(param, baseline)
             if engine:
-                print(f"[+] '{param['name']}' vulnerable -> {engine} ({method}-based)")
+                print(f"[+] '{param['key']}' vulnerable -> {engine} ({method}-based)")
                 self.findings.append(
                     {
                         "url": self.config.url,
                         "method": self.config.method,
                         "params": baseline,
-                        "vulnerable": param["name"],
+                        "vulnerable": param["key"],
                         "type": f"{method}-based",
                         "engine": engine,
                     }
@@ -64,7 +64,7 @@ class Scanner:
     def _test_error(self, param, baseline):
         for payload in ERROR_PAYLOADS:
             test_params = baseline.copy()
-            test_params[param["name"]] = payload
+            test_params[param["key"]] = payload
             response = self.requester.send(self.config, test_params)
             engine = detect_engine(response.text)
             if engine:

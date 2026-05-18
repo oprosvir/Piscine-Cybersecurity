@@ -58,14 +58,12 @@ def validate_args(args):
         raise ValueError("Data parameter is only valid with POST method")
 
     if args.method == "GET" and not parsed.query:
-        raise ValueError(
-            "GET testing requires at least one query parameter, e.g. ?id=1"
-        )
+        raise ValueError("GET testing requires at least one query parameter, e.g. ?id=1")
 
     if args.method == "POST" and not args.post_data:
         raise ValueError("POST method requires --data with at least one parameter")
 
-    if not args.archive_path or not args.archive_path.endswith(".json"):
+    if not args.archive_path.endswith(".json"):
         raise ValueError("Invalid archive path: must end with .json")
 
 

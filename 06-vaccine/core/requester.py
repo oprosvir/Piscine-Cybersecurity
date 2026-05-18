@@ -13,7 +13,7 @@ class Requester:
 
     def send(self, config, params=None):
         if params is None:  # baseline request
-            params = {p["name"]: p["value"] for p in config.params}
+            params = {p["key"]: p["value"] for p in config.params}
         try:
             if config.method == "GET":
                 return requests.get(
