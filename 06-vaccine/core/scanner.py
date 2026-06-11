@@ -3,6 +3,7 @@ from core.storage import Storage
 from core.payloads import (
     ENGINE_SIGNATURES,
     ERROR_PAYLOADS,
+    BOOLEAN_PAYLOADS
 )
 import re
 
@@ -44,11 +45,15 @@ class Scanner:
         for method, test_fn in [
             ("error",   self._test_error),
             ("boolean", self._test_boolean),
-            ("time",    self._test_time),
         ]:
-            engine = test_fn(param, baseline)
-            if engine:
-                print(f"[+] '{param['key']}' vulnerable -> {engine} ({method}-based)")
+            result = test_fn(param, baseline)
+            if result:
+                if method == "error":
+                    engine, payload = result
+                else:
+                    engine, payload = None, result
+                label = f"{engine} ({method}-based)" if engine else f"{method}-based"
+                print(f"[+] '{param['key']}' vulnerable -> {label}")
                 self.findings.append(
                     {
                         "url": self.config.url,
@@ -57,6 +62,7 @@ class Scanner:
                         "vulnerable": param["key"],
                         "type": f"{method}-based",
                         "engine": engine,
+                        "payload": payload,
                     }
                 )
                 return
@@ -68,13 +74,17 @@ class Scanner:
             response = self.requester.send(self.config, test_params)
             engine = detect_engine(response.text)
             if engine:
-                return engine
+                return engine, payload
         return None
 
     def _test_boolean(self, param, baseline):
-        pass
-        return None
+        for true_payload, false_payload in BOOLEAN_PAYLOADS:
+            true_params = {**baseline, param["key"]: true_payload}
+            false_params = {**baseline, param["key"]: false_payload}
 
-    def _test_time(self, param, baseline):
-        pass
+            true_response = self.requester.send(self.config, true_params)
+            false_response = self.requester.send(self.config, false_params)
+
+            if len(true_response.text) != len(false_response.text):
+                return true_payload
         return None
