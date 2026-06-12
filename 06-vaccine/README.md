@@ -8,9 +8,9 @@ An educational SQL injection testing tool built for the 42 Cybersecurity Piscine
 
 ## How it works
 
-Vaccine takes a target URL, extracts the injectable parameters, and runs a battery of SQL injection tests. On a confirmed vulnerable parameter it identifies the database engine and extracts database names, table names, column names, and a full data dump.
+Vaccine takes a target URL and tests all injectable parameters for SQL injection vulnerabilities. It attempts multiple injection techniques and identifies which parameters are vulnerable, the injection method used, and the database engine.
 
-**Injection methods:** error-based, union-based, boolean-based, time-based (blind)
+**Injection methods:** error-based, boolean-based
 
 **Database engines:** MySQL, SQLite, PostgreSQL, Microsoft SQL Server
 
@@ -105,21 +105,20 @@ Results are saved to the archive file (default: `vaccine_archive.json`). Each sc
 ```json
 [
   {
-    "scanned_at": "2026-05-04T10:00:00+00:00",
+    "scanned_at": "2026-06-12T10:12:22.654888+00:00",
     "findings": [
       {
-        "param": "id",
-        "payload": "' OR 1=1-- -",
-        "method": "boolean",
+        "url": "http://192.168.56.108/",
+        "method": "GET",
+        "params": {
+          "page": "member",
+          "id": "1",
+          "Submit": "Submit"
+        },
+        "vulnerable": "id",
+        "type": "error-based",
         "engine": "mysql",
-        "data": {
-          "version": "8.0.32",
-          "current_db": "app",
-          "databases": "information_schema|app",
-          "tables": "users|products",
-          "columns": { "users": "id|username|password" },
-          "dump": { "users": "1|admin|secret" }
-        }
+        "payload": "'"
       }
     ]
   }
@@ -132,15 +131,16 @@ Results are saved to the archive file (default: `vaccine_archive.json`). Each sc
 
 ```
 06-vaccine/
-├── vaccine.py          # Entry point
-├── Makefile            # up / test / down rules
+├── vaccine.py              # Entry point
+├── Makefile                # up / test / down rules
 ├── README.md
 └── core/
-    ├── cli.py          # Argument parsing and validation
-    ├── config.py       # Config object and parameter extraction
-    ├── requester.py    # HTTP client wrapper
-    ├── scanner.py      # Injection loop and data extraction
-    └── storage.py      # JSON archive
+    ├── cli.py              # Argument parsing and validation
+    ├── config.py           # Config object and parameter extraction
+    ├── payloads.py         # SQL injection payloads
+    ├── requester.py        # HTTP client wrapper
+    ├── scanner.py          # Injection loop and data extraction
+    └── storage.py          # JSON archive
 ```
 
 ---

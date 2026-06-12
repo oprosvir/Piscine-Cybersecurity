@@ -7,8 +7,6 @@ from core.payloads import (
 )
 import re
 
-SUPPORTED_ENGINES = list(ENGINE_SIGNATURES.keys())
-
 
 def detect_engine(body):
     for engine, patterns in ENGINE_SIGNATURES.items():
@@ -26,10 +24,8 @@ class Scanner:
         self.findings = []
 
     def run(self):
-        print(f"\n[*] Target : {self.config.url} ({self.config.method})")
-        print(f"[*] Params : {[p['key'] for p in self.config.params]}\n")
-
-        print(f"[*] Engines to test: {SUPPORTED_ENGINES}\n")
+        print(f"[*] Target : {self.config.url} ({self.config.method})")
+        print(f"[*] Params : {[p['key'] for p in self.config.params]}")
 
         baseline = {p["key"]: p["value"] for p in self.config.params}
         for param in self.config.params:
@@ -37,9 +33,9 @@ class Scanner:
 
         if self.findings:
             self.storage.save(self.findings)
-            print(f"[+] Results saved to: '{self.config.archive_path}'")
+            print(f"[+] Results saved to: '{self.config.archive_path}'\n")
         else:
-            print("[-] No SQL injection vulnerabilities detected.")
+            print("[-] No SQL injection vulnerabilities detected.\n")
 
     def _test_param(self, param, baseline):
         for method, test_fn in [
@@ -65,7 +61,6 @@ class Scanner:
                         "payload": payload,
                     }
                 )
-                return
 
     def _test_error(self, param, baseline):
         for payload in ERROR_PAYLOADS:

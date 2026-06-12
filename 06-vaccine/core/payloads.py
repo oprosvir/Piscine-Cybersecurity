@@ -26,6 +26,7 @@ ENGINE_SIGNATURES = {
         r"System\.Data\.SQLite\.SQLiteException",
         r"unrecognized token",
         r"SQLite error",
+        r"Call to a member function .* on boolean",
     ],
     "postgresql": [
         r"PostgreSQL.*ERROR",
