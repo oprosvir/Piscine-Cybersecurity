@@ -14,7 +14,7 @@
 | 03 | [reverse_me](03-reverse_me/) | Reverse engineering of three ELF binaries (32/64-bit PIE) | `125/100` |
 | 04 | [stockholm](04-stockholm/) | WannaCry-inspired ransomware simulator with Argon2id + Fernet encryption | `100/100` |
 | 05 | [inquisitor](05-inquisitor/) | ARP poisoning tool for MITM interception of FTP traffic | `125/100` |
-| 06 | [vaccine](06-vaccine/) | SQL injection tester (error/union/boolean/time-based, multi-DB) | `125/100` |
+| 06 | [vaccine](06-vaccine/) | SQL injection tester (error/union/boolean/time-based, multi-DB) | `112/100` |
 
 ## Topics Covered
 
